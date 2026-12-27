@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReservoirService } from '../../services/reservoir.service';
 import { DistributionService } from '../../services/distribution.service';
 import { Reservoir } from '../../models/reservoir.model';
-import { RestrictionReservoir } from '../../models/distribution.model';
+import { PlanDistribution, RestrictionReservoir } from '../../models/distribution.model';
 import { ErrorService, ErrorMessage } from '../../services/error.service';
 
 @Component({
@@ -29,9 +29,17 @@ import { ErrorService, ErrorMessage } from '../../services/error.service';
               <div class="progress" [style.width.%]="(reservoir.niveauActuel / reservoir.capacite) * 100"></div>
             </div>
             <p class="level-info">
-              {{ reservoir.niveauActuel | number:'1.0-0' }} / {{ reservoir.capacite | number:'1.0-0' }} m³
+              Niveau: {{ reservoir.niveauActuel | number:'1.0-0' }} / {{ reservoir.capacite | number:'1.0-0' }} m³
               ({{ ((reservoir.niveauActuel / reservoir.capacite) * 100) | number:'1.0-0' }}%)
             </p>
+            <div class="volume-metrics">
+              <div class="metric">
+                <strong>Attribué:</strong> {{ getVolumeAllocated(reservoir.id) | number:'1.0-0' }} m³
+              </div>
+              <div class="metric">
+                <strong>Disponible:</strong> {{ getAvailableVolume(reservoir.id) | number:'1.0-0' }} m³
+              </div>
+            </div>
             <div *ngIf="getRestriction(reservoir.id)" class="restriction-badge">
               ⚠️ Restriction active
             </div>
@@ -73,7 +81,7 @@ import { ErrorService, ErrorMessage } from '../../services/error.service';
     
     .reservoirs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
       gap: 20px;
     }
     
@@ -106,6 +114,23 @@ import { ErrorService, ErrorMessage } from '../../services/error.service';
       color: #0066cc;
     }
     
+    .volume-metrics {
+      background: white;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      border-left: 4px solid #0066cc;
+    }
+    
+    .metric {
+      padding: 5px 0;
+      font-size: 14px;
+    }
+    
+    .metric strong {
+      color: #333;
+    }
+    
     .restriction-badge {
       background: #ffa500;
       color: white;
@@ -129,6 +154,7 @@ import { ErrorService, ErrorMessage } from '../../services/error.service';
 })
 export class DashboardComponent implements OnInit {
   reservoirs: Reservoir[] = [];
+  plans: PlanDistribution[] = [];
   restrictions: RestrictionReservoir[] = [];
   errorMessage: ErrorMessage | null = null;
 
@@ -144,6 +170,7 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadReservoirs();
+    this.loadPlans();
     this.loadRestrictions();
   }
 
@@ -154,11 +181,31 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  loadPlans(): void {
+    this.distributionService.getAllPlans().subscribe({
+      next: (data) => this.plans = data,
+      error: (error) => this.errorService.handleError(error)
+    });
+  }
+
   loadRestrictions(): void {
     this.distributionService.getRestrictions().subscribe({
       next: (data) => this.restrictions = data,
       error: (error) => this.errorService.handleError(error)
     });
+  }
+
+  getVolumeAllocated(reservoirId: number): number {
+    return this.plans
+      .filter(p => p.reservoirId === reservoirId)
+      .reduce((sum, p) => sum + p.volumeAttribue, 0);
+  }
+
+  getAvailableVolume(reservoirId: number): number {
+    const reservoir = this.reservoirs.find(r => r.id === reservoirId);
+    if (!reservoir) return 0;
+    const allocated = this.getVolumeAllocated(reservoirId);
+    return Math.max(0, reservoir.niveauActuel - allocated);
   }
 
   getRestriction(reservoirId: number): RestrictionReservoir | undefined {

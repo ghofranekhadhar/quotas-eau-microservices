@@ -30,6 +30,9 @@ public class PlanDistributionService {
 	@Value("${quota.seuil-critique:0.2}")
 	private double seuilCritique;
 
+	@Value("${quota.seuil-priorite:0.5}")
+	private double seuilPriorite;
+
 	private final Object volumeLock = new Object();
 
 	public List<PlanDistributionDto> getAllPlans() {
@@ -63,7 +66,7 @@ public class PlanDistributionService {
 
 		// Validate reservoir availability and volume constraints
 		synchronized (volumeLock) {
-			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), planDto.getVolumeAttribue());
+			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), planDto.getVolumeAttribue(), region);
 
 			PlanDistribution plan = new PlanDistribution();
 			plan.setRegion(region);
@@ -90,7 +93,7 @@ public class PlanDistributionService {
 		// Validate reservoir with volume change
 		synchronized (volumeLock) {
 			Double volumeDifference = planDto.getVolumeAttribue() - plan.getVolumeAttribue();
-			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), volumeDifference);
+			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), volumeDifference, region);
 
 			plan.setRegion(region);
 			plan.setReservoirId(planDto.getReservoirId());
@@ -108,7 +111,7 @@ public class PlanDistributionService {
 		planDistributionRepository.delete(plan);
 	}
 
-	private ReservoirInfo validateAndGetReservoir(Long reservoirId, Double requiredVolume) {
+	private ReservoirInfo validateAndGetReservoir(Long reservoirId, Double requiredVolume, Region region) {
 		// Get reservoir info via Feign client
 		ReservoirInfo reservoir = reservoirClientService.getReservoir(reservoirId);
 
@@ -126,6 +129,13 @@ public class PlanDistributionService {
 		Double criticalLevel = reservoir.getCapacite() * seuilCritique;
 		if (reservoir.getNiveauActuel() <= criticalLevel) {
 			throw new ReservoirException("Reservoir at critical level", 409);
+		}
+
+		// Check priority threshold: if niveauActuel < seuil-priorite x capacite, only priority 1 regions allowed
+		Double priorityLevel = reservoir.getCapacite() * seuilPriorite;
+		if (reservoir.getNiveauActuel() < priorityLevel && region.getPriorite() != 1) {
+			throw new ReservoirException("Only priority 1 regions can allocate water below priority threshold (niveauActuel < " + 
+					String.format("%.2f", priorityLevel) + " m³)", 409);
 		}
 
 		// Calculate total volume for this reservoir after adding new plan

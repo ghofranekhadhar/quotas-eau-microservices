@@ -1,0 +1,55 @@
+x-app: &app
+  restart: on-failure
+x-env: &env
+  CONFIG_URL: http://ms-config:9999
+  EUREKA_URL: http://eureka:9095/eureka
+  DB_HOST: mysql
+  RABBITMQ_HOST: rabbitmq
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+    volumes:
+      - mysql-data:/var/lib/mysql
+  rabbitmq:
+    image: rabbitmq:management
+    ports: ["15672:15672"]
+  ms-config:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.ms-config }
+    environment:
+      GIT_TOKEN: ${GIT_TOKEN}
+    ports: ["9999:9999"]
+  eureka:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.eureka }
+    environment: *env
+    ports: ["9095:9095"]
+    depends_on: [ms-config]
+  reservoir-service:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.reservoir-service }
+    environment: *env
+    depends_on: [ms-config, eureka, mysql, rabbitmq]
+  distribution-service:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.distribution-service }
+    environment: *env
+    depends_on: [ms-config, eureka, mysql, rabbitmq]
+  gateway:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.gateway }
+    environment: *env
+    ports: ["9093:9093"]
+    depends_on: [ms-config, eureka]
+  frontend:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile.frontend }
+    ports: ["4200:80"]
+    depends_on: [gateway]
+
+volumes:
+  mysql-data:

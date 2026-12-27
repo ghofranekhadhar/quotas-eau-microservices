@@ -9,6 +9,7 @@ export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'dashboard', component: DashboardComponent },
   { path: 'reservoirs', component: ReservoirsComponent },
+  { path: 'mesures', component: MesuresComponent },
   { path: 'mesures/:reservoirId', component: MesuresComponent },
   { path: 'regions', component: RegionsComponent },
   { path: 'plans', component: PlansComponent }

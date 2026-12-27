@@ -47,6 +47,10 @@ export class DistributionService {
     return this.http.get<PlanDistribution[]>(`${this.plansUrl}/region/${regionId}`);
   }
 
+  getPlansByReservoir(reservoirId: number): Observable<PlanDistribution[]> {
+    return this.getAllPlans().pipe();
+  }
+
   createPlan(plan: PlanDistribution): Observable<PlanDistribution> {
     return this.http.post<PlanDistribution>(this.plansUrl, plan);
   }

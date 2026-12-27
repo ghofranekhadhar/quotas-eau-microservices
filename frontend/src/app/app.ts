@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
         <ul>
           <li><a routerLink="/dashboard">Tableau de bord</a></li>
           <li><a routerLink="/reservoirs">Réservoirs</a></li>
+          <li><a routerLink="/mesures">Mesures</a></li>
           <li><a routerLink="/regions">Régions</a></li>
           <li><a routerLink="/plans">Plans</a></li>
         </ul>
