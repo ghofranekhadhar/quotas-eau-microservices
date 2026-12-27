@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: distribution-service }
+spec:
+  selector: { matchLabels: { app: distribution-service } }
+  template:
+    metadata: { labels: { app: distribution-service } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: distribution-service
+          image: ghofranekh/quotas-distribution-service:v1
+          ports: [{ containerPort: 9091 }]
+          envFrom: [{ configMapRef: { name: app-env } }]
+          readinessProbe: { tcpSocket: { port: 9091 } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: distribution-service }
+spec: { selector: { app: distribution-service }, ports: [{ port: 9091 }] }

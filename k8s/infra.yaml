@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: app-env }
+data:
+  CONFIG_URL: http://ms-config:9999
+  EUREKA_URL: http://eureka:9095/eureka
+  DB_HOST: mysql
+  RABBITMQ_HOST: rabbitmq
+  EUREKA_INSTANCE_PREFERIPADDRESS: "true"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: mysql-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mysql }
+spec:
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: mysql } }
+  template:
+    metadata: { labels: { app: mysql } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: mysql
+          image: mysql:8.4
+          env: [{ name: MYSQL_ALLOW_EMPTY_PASSWORD, value: "yes" }]
+          volumeMounts: [{ name: data, mountPath: /var/lib/mysql }]
+      volumes: [{ name: data, persistentVolumeClaim: { claimName: mysql-data } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mysql }
+spec: { selector: { app: mysql }, ports: [{ port: 3306 }] }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: rabbitmq }
+spec:
+  selector: { matchLabels: { app: rabbitmq } }
+  template:
+    metadata: { labels: { app: rabbitmq } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: rabbitmq
+          image: rabbitmq:management
+apiVersion: v1
+kind: Service
+metadata: { name: rabbitmq }
+spec:
+  selector: { app: rabbitmq }
+  ports: [{ name: amqp, port: 5672 }, { name: ui, port: 15672 }]

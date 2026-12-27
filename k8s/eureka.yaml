@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: eureka }
+spec:
+  selector: { matchLabels: { app: eureka } }
+  template:
+    metadata: { labels: { app: eureka } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: eureka
+          image: ghofranekh/quotas-eureka:v1
+          ports: [{ containerPort: 9095 }]
+          envFrom: [{ configMapRef: { name: app-env } }]
+          readinessProbe: { tcpSocket: { port: 9095 } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: eureka }
+spec: { selector: { app: eureka }, ports: [{ port: 9095 }] }

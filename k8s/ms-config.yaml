@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ms-config }
+spec:
+  selector: { matchLabels: { app: ms-config } }
+  template:
+    metadata: { labels: { app: ms-config } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: ms-config
+          image: ghofranekh/quotas-ms-config:v1
+          ports: [{ containerPort: 9999 }]
+          envFrom: [{ secretRef: { name: git-token } }]
+          readinessProbe: { tcpSocket: { port: 9999 } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ms-config }
+spec: { selector: { app: ms-config }, ports: [{ port: 9999 }] }

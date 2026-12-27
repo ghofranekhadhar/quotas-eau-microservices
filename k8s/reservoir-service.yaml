@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reservoir-service }
+spec:
+  selector: { matchLabels: { app: reservoir-service } }
+  template:
+    metadata: { labels: { app: reservoir-service } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: reservoir-service
+          image: ghofranekh/quotas-reservoir-service:v1
+          ports: [{ containerPort: 9090 }]
+          envFrom: [{ configMapRef: { name: app-env } }]
+          readinessProbe: { tcpSocket: { port: 9090 } }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: reservoir-service }
+spec: { selector: { app: reservoir-service }, ports: [{ port: 9090 }] }
