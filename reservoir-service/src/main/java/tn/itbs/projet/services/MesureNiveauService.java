@@ -2,9 +2,11 @@ package tn.itbs.projet.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.itbs.projet.dtos.MesureNiveauDto;
 import tn.itbs.projet.entities.MesureNiveau;
 import tn.itbs.projet.entities.Reservoir;
+import tn.itbs.projet.events.NiveauReservoirPublisher;
 import tn.itbs.projet.repositories.MesureNiveauRepository;
 import tn.itbs.projet.repositories.ReservoirRepository;
 
@@ -21,6 +23,9 @@ public class MesureNiveauService {
 	@Autowired
 	private ReservoirRepository reservoirRepository;
 
+	@Autowired
+	private NiveauReservoirPublisher niveauReservoirPublisher;
+
 	public List<MesureNiveauDto> getMesuresByReservoir(Long reservoirId) {
 		Reservoir reservoir = reservoirRepository.findById(reservoirId)
 				.orElseThrow(() -> new RuntimeException("Reservoir not found with id: " + reservoirId));
@@ -30,6 +35,7 @@ public class MesureNiveauService {
 				.collect(Collectors.toList());
 	}
 
+	@Transactional
 	public MesureNiveauDto addMesure(Long reservoirId, MesureNiveauDto mesureDto) {
 		Reservoir reservoir = reservoirRepository.findById(reservoirId)
 				.orElseThrow(() -> new RuntimeException("Reservoir not found with id: " + reservoirId));
@@ -46,8 +52,14 @@ public class MesureNiveauService {
 		MesureNiveau saved = mesureNiveauRepository.save(mesure);
 
 		// Update reservoir niveauActuel
-		reservoir.setNiveauActuel(mesureDto.getVolume());
+		Double ancienNiveau = reservoir.getNiveauActuel();
+		Double nouveauNiveau = mesureDto.getVolume();
+		
+		reservoir.setNiveauActuel(nouveauNiveau);
 		reservoirRepository.save(reservoir);
+
+		// Publish event after transaction commit
+		niveauReservoirPublisher.publishNiveauChanged(reservoirId, ancienNiveau, nouveauNiveau, reservoir.getCapacite());
 
 		return convertToDto(saved);
 	}
