@@ -1,1 +1,45 @@
-/* You can add global styles to this file, and also import other style files */
+:root { --navy:#0b2b40; --blue:#0f6e99; --bg:#eef4f6; --line:#d5e2e8; --text:#163042; --muted:#5d7585; --red:#b3362b; --amber:#a96500; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.5 "Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text); }
+app-root { display:grid; grid-template-columns:230px 1fr; min-height:100vh; }
+aside { background:var(--navy); color:#fff; padding:24px 14px; }
+.brand { font-size:20px; font-weight:700; padding:0 10px 24px; }
+.brand small { display:block; font-size:13px; font-weight:400; opacity:.7; }
+nav { display:grid; gap:4px; }
+nav a { color:#cfe0ea; text-decoration:none; padding:9px 12px; border-radius:6px; }
+nav a:hover, nav a.on { background:var(--blue); color:#fff; }
+main { padding:28px; min-width:0; }
+header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+h1 { font-size:26px; margin:0; } h2 { font-size:18px; margin:0; }
+button { font:inherit; border:1px solid var(--blue); background:var(--blue); color:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; }
+button.ghost { background:transparent; color:var(--blue); }
+button.danger { background:transparent; border-color:var(--red); color:var(--red); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:3px solid #6fc3e8; outline-offset:2px; }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:20px; }
+.stats div { padding:16px 20px; color:var(--muted); } .stats b { display:block; font-size:24px; color:var(--text); }
+.stats .bad b { color:var(--red); }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:16px; }
+article, .panel, .bar { background:#fff; border:1px solid var(--line); border-radius:10px; }
+article { display:flex; gap:20px; padding:20px; --c:var(--blue); }
+article[data-etat="Priorité"] { --c:var(--amber); } article[data-etat="Critique"] { --c:var(--red); }
+article > div:last-child { flex:1; } article p { margin:0 0 6px; color:var(--muted); }
+.tank { position:relative; width:74px; min-height:190px; border:3px solid var(--navy); border-top-width:1px; border-radius:6px 6px 18px 18px; overflow:hidden; }
+.tank i { position:absolute; bottom:0; width:100%; background:var(--c); opacity:.75; transition:height .4s; }
+.tank span { position:absolute; top:8px; width:100%; text-align:center; font-weight:700; }
+.badge { color:var(--c); border:1px solid var(--c); border-radius:20px; padding:1px 10px; font-size:13px; }
+dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:12px 0 0; } dt { color:var(--muted); } dd { margin:0; text-align:right; font-weight:600; }
+.panel { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:11px 16px; text-align:left; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-size:13px; font-weight:600; background:#f7fafb; }
+.actions { display:flex; gap:8px; justify-content:flex-end; }
+.empty { color:var(--muted); text-align:center; padding:24px; }
+.toast { padding:11px 16px; margin-bottom:16px; border-radius:6px; background:#e3f4ea; color:#1d6b42; }
+.toast.bad { background:#fdecea; color:var(--red); }
+.overlay { position:fixed; inset:0; background:#0b2b4099; display:grid; place-items:center; padding:16px; }
+.overlay form { background:#fff; border-radius:10px; padding:24px; width:min(440px,100%); max-height:100%; overflow:auto; display:grid; gap:14px; }
+label { display:grid; gap:4px; font-weight:600; }
+input, select { font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; min-width:0; }
+.bar { display:flex; flex-wrap:wrap; gap:14px; align-items:end; padding:16px; margin-bottom:16px; }
+@media (max-width:760px) { app-root { grid-template-columns:1fr; align-content:start; } aside { padding:14px; } .brand { padding-bottom:10px; } nav { display:flex; flex-wrap:wrap; } main { padding:16px; } }
