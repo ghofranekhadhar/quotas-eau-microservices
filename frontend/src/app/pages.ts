@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Observable, forkJoin } from 'rxjs';
 import { ReservoirService } from './services/reservoir.service';
 import { DistributionService } from './services/distribution.service';
+import { AuthService } from './services/auth.service';
 
 function erreur(e: any): string {
   const m: string = e?.error?.message ?? (typeof e?.error === 'string' ? e.error : '');
@@ -16,12 +17,15 @@ function erreur(e: any): string {
   if (e.status === 503) return 'Service Réservoirs indisponible : allocation refusée, les plans existants sont conservés.';
   if (e.status === 404) return 'Élément introuvable.';
   if (e.status === 400) return 'Données invalides : vérifiez le formulaire.';
+  if (e.status === 401) return 'Authentification requise. Veuillez vous connecter.';
+  if (e.status === 403) return 'Accès refusé : droits insuffisants pour cette opération.';
   return 'Opération impossible. Vérifiez que les services sont démarrés.';
 }
 
 abstract class Page {
   api = inject(ReservoirService);
   dist = inject(DistributionService);
+  auth = inject(AuthService);
   msg = ''; ok = true; loading = true;
   notify(text: string, ok = true) {
     this.msg = text; this.ok = ok;
@@ -200,7 +204,7 @@ const CONFIG: Record<string, { title: string; one: string; fields: Field[] }> = 
   selector: 'app-reservoirs-page',
   imports: [CommonModule, FormsModule],
   template: `
-  <header><div><h1>Réservoirs</h1><p class="sub">Gestion du stock d'eau</p></div><button (click)="open()">Ajouter</button></header>${TOAST}
+  <header><div><h1>Réservoirs</h1><p class="sub">Gestion du stock d'eau</p></div>@if (auth.canWrite()) { <button (click)="open()">Ajouter</button> }</header>${TOAST}
   <div class="gestion">
     <div class="metrics">
       <span>Stock total <b>{{ totalStock | number:'1.0-0' }} m³</b></span>
@@ -242,8 +246,8 @@ const CONFIG: Record<string, { title: string; one: string; fields: Field[] }> = 
                 <td><div class="barremin"><div [style.--w.%]="pct(row)" [attr.data-etat]="etatStr(row)"></div><span>{{ pct(row) | number:'1.0-0' }}%</span></div></td>
                 <td><span class="badge" [attr.data-etat]="etatStr(row)">{{ etatStr(row) }}</span></td>
                 <td class="actions">
-                  <button class="ghost" (click)="open(row)">Modifier</button>
-                  <button class="danger" (click)="confirmer(row)">Supprimer</button>
+                  @if (auth.canWrite()) { <button class="ghost" (click)="open(row)">Modifier</button> }
+                  @if (auth.canWrite()) { <button class="danger" (click)="confirmer(row)">Supprimer</button> }
                 </td>
               </tr>
             }
@@ -357,7 +361,7 @@ export class ReservoirsPage extends Page implements OnInit {
   selector: 'app-regions-page',
   imports: [CommonModule, FormsModule],
   template: `
-  <header><div><h1>Régions</h1><p class="sub">Gestion des zones et priorités</p></div><button (click)="open()">Ajouter</button></header>${TOAST}
+  <header><div><h1>Régions</h1><p class="sub">Gestion des zones et priorités</p></div>@if (auth.canWrite()) { <button (click)="open()">Ajouter</button> }</header>${TOAST}
   <div class="gestion">
     <div class="metrics">
       <span>Besoin total <b>{{ besoinTotal | number:'1.0-0' }} m³</b></span>
@@ -399,8 +403,8 @@ export class ReservoirsPage extends Page implements OnInit {
                 <td data-label="Couverture"><div class="barremin"><div [style.--w.%]="couv(row)"></div><span>{{ couv(row) | number:'1.0-0' }}%</span></div></td>
                 <td data-label="Priorité"><span class="badge">Priorité {{ row.priorite }}</span></td>
                 <td class="actions">
-                  <button class="ghost" (click)="open(row)">Modifier</button>
-                  <button class="danger" (click)="confirmer(row)">Supprimer</button>
+                  @if (auth.canWrite()) { <button class="ghost" (click)="open(row)">Modifier</button> }
+                  @if (auth.canWrite()) { <button class="danger" (click)="confirmer(row)">Supprimer</button> }
                 </td>
               </tr>
             }
@@ -527,7 +531,7 @@ export class RegionsPage extends Page implements OnInit {
   selector: 'app-plans-page',
   imports: [CommonModule, FormsModule],
   template: `
-  <header><div><h1>Plans de distribution</h1><p class="sub">Planification et suivi des allocations</p></div><button (click)="open()">Ajouter</button></header>${TOAST}
+  <header><div><h1>Plans de distribution</h1><p class="sub">Planification et suivi des allocations</p></div>@if (auth.canWrite()) { <button (click)="open()">Ajouter</button> }</header>${TOAST}
   <div class="gestion">
     <div class="metrics">
       <span>Nombre de plans <b>{{ rows.length }}</b></span>
@@ -567,8 +571,8 @@ export class RegionsPage extends Page implements OnInit {
                 <td data-label="Date">{{ row.datePlanifiee | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td data-label="Statut"><span class="badge" [attr.data-etat]="statutPlan(row)">{{ statutPlan(row) }}</span></td>
                 <td class="actions">
-                  <button class="ghost" (click)="open(row)">Modifier</button>
-                  <button class="danger" (click)="confirmer(row)">Supprimer</button>
+                  @if (auth.canWrite()) { <button class="ghost" (click)="open(row)">Modifier</button> }
+                  @if (auth.canWrite()) { <button class="danger" (click)="confirmer(row)">Supprimer</button> }
                 </td>
               </tr>
             }
@@ -712,7 +716,7 @@ export class PlansPage extends Page implements OnInit {
 @Component({
   imports: [CommonModule, FormsModule],
   template: `
-  <header><h1>{{ c.title }}</h1><button (click)="open()">Ajouter</button></header>${TOAST}
+  <header><h1>{{ c.title }}</h1>@if (auth.canWrite()) { <button (click)="open()">Ajouter</button> }</header>${TOAST}
   <div class="panel">
     <table>
       <thead><tr>@for (x of c.fields; track x.key) { <th>{{ x.label }}</th> }<th></th></tr></thead>
@@ -720,7 +724,7 @@ export class PlansPage extends Page implements OnInit {
         @for (row of rows; track row.id) {
           <tr>
             @for (x of c.fields; track x.key) { <td>{{ show(row, x) }}</td> }
-            <td class="actions"><button class="ghost" (click)="open(row)">Modifier</button><button class="danger" (click)="remove(row)">Supprimer</button></td>
+            <td class="actions">@if (auth.canWrite()) { <button class="ghost" (click)="open(row)">Modifier</button> }@if (auth.canWrite()) { <button class="danger" (click)="remove(row)">Supprimer</button> }</td>
           </tr>
         }
       </tbody>
@@ -800,8 +804,10 @@ export class Crud extends Page implements OnInit {
         @for (r of reservoirs; track r.id) { <option [ngValue]="r.id">{{ r.nom }}</option> }
       </select>
     </label>
-    <label>Niveau mesuré (m³)<input name="v" type="number" min="0" [(ngModel)]="volume" required></label>
-    <button [disabled]="!id || volume === null">Enregistrer la mesure</button>
+    @if (auth.canWrite()) {
+      <label>Niveau mesuré (m³)<input name="v" type="number" min="0" [(ngModel)]="volume" required></label>
+      <button [disabled]="!id || volume === null">Enregistrer la mesure</button>
+    }
   </form>
   <div class="gestion">
     <div class="metrics">

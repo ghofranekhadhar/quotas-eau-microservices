@@ -514,3 +514,89 @@ body:has(.gestion) { background:#fff; }
   .gestion + .panel td:nth-child(6)::before { content:"\c9tat"; }
 }
 body:has(.gestion) { background:radial-gradient(600px 420px at 8% 0,#e9d5ff99,transparent),radial-gradient(700px 480px at 100% 12%,#ddd6fe80,transparent),#fbfaff; background-attachment:fixed; }
+
+/* Styles pour l'authentification */
+.auth-section {
+  margin-top: auto;
+  padding: 1.5rem 1rem;
+  border-top: 1px solid rgba(123, 97, 255, 0.1);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(123, 97, 255, 0.05);
+  border-radius: 8px;
+  margin-bottom: 0.75rem;
+}
+
+.user-icon {
+  width: 32px;
+  height: 32px;
+  fill: #7b61ff;
+  flex-shrink: 0;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.btn-login,
+.btn-logout {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #7b61ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-login:hover,
+.btn-logout:hover {
+  background: #6951e6;
+  transform: translateY(-1px);
+}
+
+.btn-login svg,
+.btn-logout svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.btn-logout {
+  background: rgba(123, 97, 255, 0.1);
+  color: #7b61ff;
+}
+
+.btn-logout:hover {
+  background: rgba(123, 97, 255, 0.15);
+  color: #6951e6;
+}
