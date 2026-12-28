@@ -119,6 +119,101 @@ input, select { font:inherit; min-width:0; padding:10px 13px; border:1px solid v
 @keyframes trace { from { stroke-dasharray:0 100; } }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
 
+/* ---------- Pages de gestion (Réservoirs, Régions, Plans, Mesures) ---------- */
+.gestion { display:grid; gap:12px; margin-bottom:16px; }
+
+/* Bandeau de métriques compact (remplace les KPI) */
+.gestion .metrics { display:flex; align-items:center; gap:20px; padding:14px 20px; max-height:70px; background:#fff; border:1px solid #e6dffd; border-radius:14px; font-size:13px; font-weight:500; color:var(--muted); }
+.gestion .metrics > span { display:flex; align-items:center; gap:8px; }
+.gestion .metrics > span:not(:last-child)::after { content:''; width:1px; height:20px; margin-left:20px; background:#e6dffd; }
+.gestion .metrics b { font-size:16px; font-weight:700; color:var(--text); }
+.gestion .metrics b.alerte { color:var(--red); }
+
+/* Barre d'outils */
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px 16px; background:#fff; border:1px solid #e6dffd; border-radius:14px; }
+.toolbar input { flex:1; min-width:200px; padding:8px 12px; border:1px solid #e6dffd; border-radius:10px; font-size:13px; background:#fff; }
+.toolbar .filtres { display:flex; flex-wrap:wrap; gap:6px; }
+.toolbar button { padding:7px 14px; font-size:13px; font-weight:600; border:1px solid #e6dffd; border-radius:10px; background:#fff; color:var(--text); white-space:nowrap; transition:all .2s; }
+.toolbar button:hover { background:var(--v50); border-color:var(--v300); }
+.toolbar button.on { background:var(--v500); color:#fff; border-color:var(--v500); }
+.toolbar .cnt { font-size:12px; color:var(--muted); font-weight:600; min-width:60px; text-align:right; margin-left:auto; }
+
+/* Tableau */
+.gestion + .panel { margin-top:16px; }
+.panel table { width:100%; border-collapse:collapse; }
+.panel th { position:sticky; top:0; z-index:1; padding:12px 14px; background:#f6f3ff; font-size:12px; font-weight:700; color:var(--muted); cursor:pointer; user-select:none; border-bottom:2px solid #e6dffd; transition:background .2s; }
+.panel th:hover { background:#efeaff; }
+.panel td { padding:12px 14px; border-bottom:1px solid #ebe6fd; font-size:13px; font-weight:400; color:var(--text); }
+.panel tbody tr { transition:background .15s; }
+.panel tbody tr:hover td { background:#fcfbff; }
+.panel tbody tr:last-child td { border-bottom:none; }
+
+/* Badges d'état (couleurs uniquement ici) */
+.badge { padding:3px 11px; border-radius:20px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+.badge[data-etat="Normal"] { background:#ebe5ff; color:#5b21b6; }
+.badge[data-etat="Priorité"] { background:#fdf6e3; color:#92600a; }
+.badge[data-etat="Critique"] { background:#fff1f2; color:#be123c; }
+.badge[data-etat="À venir"] { background:#ebe5ff; color:#5b21b6; }
+.badge[data-etat="Passé"] { background:#f5f5f5; color:#6b6787; }
+
+/* Barre de remplissage (couleur unie, pas de dégradé) */
+.barremin { display:flex; align-items:center; gap:10px; min-width:140px; }
+.barremin > div { flex:1; height:6px; border-radius:3px; background:#ebe6fd; position:relative; overflow:hidden; }
+.barremin > div::after { content:''; position:absolute; left:0; top:0; bottom:0; width:var(--w, 0); transition:width .3s; }
+.barremin > div[data-etat="Normal"]::after { background:#7c3aed; }
+.barremin > div[data-etat="Priorité"]::after { background:#d97706; }
+.barremin > div[data-etat="Critique"]::after { background:#be123c; }
+.barremin span { font-size:12px; font-weight:600; color:var(--text); min-width:36px; }
+
+/* Pagination */
+.pagination { display:flex; align-items:center; gap:8px; justify-content:center; padding:14px 0; }
+.pagination button { padding:6px 11px; font-size:12px; font-weight:600; border:1px solid #e6dffd; border-radius:8px; background:#fff; color:var(--text); cursor:pointer; transition:all .2s; }
+.pagination button.on { background:var(--v500); color:#fff; border-color:var(--v500); }
+.pagination button:hover:not(.on) { background:var(--v50); border-color:var(--v300); }
+.pagination select { padding:6px 10px; font-size:12px; font-weight:600; border:1px solid #e6dffd; border-radius:8px; background:#fff; color:var(--text); }
+
+/* Fenêtre de confirmation */
+.confirm { background:#fff; border-radius:var(--radius); padding:26px; max-width:380px; box-shadow:0 20px 50px -20px #5b21b666; }
+.confirm h2 { margin:0 0 10px; font-size:18px; font-weight:700; color:var(--v900); }
+.confirm p { margin:0 0 20px; color:var(--muted); font-size:14px; }
+.confirm .actions { display:flex; gap:10px; justify-content:flex-end; }
+.confirm button { flex:1; }
+
+/* Responsive */
+@media (max-width:900px) {
+  .toolbar { gap:8px; }
+  .toolbar input { min-width:100%; order:-1; }
+  .toolbar .filtres { width:100%; }
+  .toolbar .filtres button { flex:1; }
+  .toolbar .cnt { margin-left:0; order:10; }
+}
+
+@media (max-width:640px) {
+  .gestion .metrics { flex-direction:column; align-items:flex-start; gap:8px; padding:12px 16px; max-height:none; }
+  .gestion .metrics > span::after { display:none; }
+  
+  /* Tableau → Cartes sur mobile */
+  .panel table { display:block; }
+  .panel thead { display:none; }
+  .panel tbody { display:grid; gap:12px; }
+  .panel tbody tr { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; padding:14px; background:#fff; border:1px solid #e6dffd; border-radius:12px; }
+  .panel tbody tr:hover { background:#fcfbff; }
+  .panel td { display:flex; flex-direction:column; gap:4px; padding:0; border:none; }
+  
+  /* Labels uniquement pour Régions, Plans, Mesures (pas Réservoirs) */
+  app-regions-page .panel td[data-label]::before,
+  app-plans-page .panel td[data-label]::before,
+  app-mesures-page .panel td[data-label]::before { content:attr(data-label); font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; }
+  
+  .panel td:nth-child(1) { grid-column:1/-1; font-size:14px; font-weight:700; color:var(--v900); }
+  .panel td:nth-child(1)::before { display:none; }
+  .panel td.actions { grid-column:1/-1; flex-direction:row; gap:8px; margin-top:6px; }
+  .panel td.actions button { flex:1; }
+  .barremin { min-width:0; }
+}
+
+
+
 /* ---------- Adaptation à l'écran ---------- */
 @media (max-width:1150px) {
   .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -375,3 +470,47 @@ main { padding-top:16px; }
 .cols .fiche .chiffres span { display:block; text-align:center; padding:10px 2px; font-size:11.5px; }
 .cols .fiche .chiffres span + span { border-left:1px solid #ede9fe; }
 .cols .fiche .chiffres b { display:block; font-size:13.5px; }
+
+/* ---------- Réservoirs : style clair ---------- */
+body:has(.gestion) { background:#fff; }
+.gestion { gap:14px; margin-bottom:12px; }
+.gestion .metrics { padding:0; gap:28px; background:none; border:0; border-radius:0; font-size:13px; }
+.gestion .metrics > span::after { display:none; }
+.gestion .metrics b { font-size:14px; }
+.gestion .toolbar { padding:14px 0 0; gap:8px; background:none; border:0; border-top:1px solid #efeef4; border-radius:0; }
+.gestion .toolbar input { max-width:340px; }
+.gestion .toolbar input, .gestion .toolbar button { border-color:#e8e6ef; }
+.gestion .toolbar button { background:#fff; font-weight:600; color:var(--muted); }
+.gestion .toolbar .filtres { gap:2px; }
+.gestion .toolbar .filtres button, .gestion .toolbar > button:nth-of-type(1) { border-color:transparent; }
+.gestion .toolbar button:hover { background:#f7f6fb; }
+.gestion .toolbar button.on { background:#f1edfd; border-color:#f1edfd; color:#5b21b6; }
+.gestion + .panel { margin-top:0; background:#fff; border:1px solid #efeef4; border-radius:14px; box-shadow:none; backdrop-filter:none; }
+.gestion + .panel th { background:#fff; border-bottom:1px solid #efeef4; }
+.gestion + .panel th:hover { background:#faf9fd; }
+.gestion + .panel td { border-bottom:1px solid #f4f3f8; padding-top:10px; padding-bottom:10px; }
+.gestion + .panel tbody tr:hover td { background:#faf9fd; }
+.gestion + .panel .actions button { padding:6px 10px; background:none; border-color:transparent; font-weight:600; }
+.gestion + .panel .actions button.ghost { color:#5b21b6; }
+.gestion + .panel .actions button:hover { background:#f4f2fb; }
+.gestion + .panel .actions button.danger { color:var(--muted); }
+.gestion + .panel .actions button.danger:hover { color:var(--red); background:var(--red-bg); }
+.gestion + .panel .badge { display:inline-flex; align-items:center; gap:7px; padding:0; background:none; font-weight:600; color:var(--text); }
+.gestion + .panel .badge::before { content:""; width:7px; height:7px; border-radius:50%; background:#a78bfa; }
+.gestion + .panel .badge[data-etat^="Prio"]::before { background:#d97706; }
+.gestion + .panel .badge[data-etat="Critique"]::before { background:#be123c; }
+.gestion + .panel .barremin > div { height:4px; background:#f1f0f6; }
+.gestion + .panel .barremin > div::after { background:#a78bfa; }
+.gestion + .panel .pagination { border-top:1px solid #f4f3f8; }
+.gestion + .panel .pagination button.on { background:#f1edfd; border-color:#f1edfd; color:#5b21b6; }
+@media (min-width:641px) { .gestion + .panel td.actions { display:table-cell; text-align:right; white-space:nowrap; } .gestion + .panel td.actions button { margin-left:4px; } }
+@media (max-width:640px) {
+  .gestion .metrics { gap:6px; }
+  .gestion .toolbar input { max-width:none; }
+  .gestion + .panel td:nth-child(2)::before { content:"Localisation"; }
+  .gestion + .panel td:nth-child(3)::before { content:"Capacit\e9  (m\b3)"; }
+  .gestion + .panel td:nth-child(4)::before { content:"Niveau (m\b3)"; }
+  .gestion + .panel td:nth-child(5)::before { content:"Remplissage"; }
+  .gestion + .panel td:nth-child(6)::before { content:"\c9tat"; }
+}
+body:has(.gestion) { background:radial-gradient(600px 420px at 8% 0,#e9d5ff99,transparent),radial-gradient(700px 480px at 100% 12%,#ddd6fe80,transparent),#fbfaff; background-attachment:fixed; }
