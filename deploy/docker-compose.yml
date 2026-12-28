@@ -17,6 +17,21 @@ services:
   rabbitmq:
     image: rabbitmq:management
     ports: ["15672:15672"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    environment:
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:-admin}
+      KC_ADMIN_USER_PASSWORD: ${KC_ADMIN_USER_PASSWORD}
+      KC_LECTEUR_USER_PASSWORD: ${KC_LECTEUR_USER_PASSWORD}
+      KC_BACKEND_CLIENT_SECRET: ${KC_BACKEND_CLIENT_SECRET}
+    volumes:
+      - ./keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports: ["8080:8080"]
+    command: start-dev --import-realm
   ms-config:
     <<: *app
     build: { context: .., dockerfile: deploy/Dockerfile.ms-config }

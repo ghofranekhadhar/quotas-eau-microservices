@@ -1,0 +1,99 @@
+{
+  "realm": "quotas-eau",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Administrateur - accès complet"
+      },
+      {
+        "name": "LECTEUR",
+        "description": "Lecteur - lecture seule"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "quotas-eau-client",
+      "name": "Application Quotas d'eau (Frontend)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*",
+        "http://localhost:9093/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200",
+        "http://localhost:9093"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "quotas-eau-backend",
+      "name": "Service Backend (Client Credentials)",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "${KC_BACKEND_CLIENT_SECRET}",
+      "attributes": {
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin@test.fr",
+      "email": "admin@test.fr",
+      "firstName": "Admin",
+      "lastName": "Test",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KC_ADMIN_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN"]
+    },
+    {
+      "username": "lecteur@test.fr",
+      "email": "lecteur@test.fr",
+      "firstName": "Lecteur",
+      "lastName": "Test",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${KC_LECTEUR_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["LECTEUR"]
+    }
+  ]
+}
