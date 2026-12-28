@@ -9,9 +9,14 @@ spec:
       enableServiceLinks: false
       containers:
         - name: gateway
-          image: ghofranekh/quotas-gateway:v1
+          image: ghofranekh/quotas-gateway:v2
           ports: [{ containerPort: 9093 }]
-          envFrom: [{ configMapRef: { name: app-env } }]
+          env:
+            - { name: CONFIG_URL, valueFrom: { configMapKeyRef: { name: app-env, key: CONFIG_URL } } }
+            - { name: EUREKA_URL, valueFrom: { configMapKeyRef: { name: app-env, key: EUREKA_URL } } }
+            - { name: DB_HOST, valueFrom: { configMapKeyRef: { name: app-env, key: DB_HOST } } }
+            - { name: RABBITMQ_HOST, valueFrom: { configMapKeyRef: { name: app-env, key: RABBITMQ_HOST } } }
+            - { name: EUREKA_INSTANCE_PREFERIPADDRESS, valueFrom: { configMapKeyRef: { name: app-env, key: EUREKA_INSTANCE_PREFERIPADDRESS } } }
           readinessProbe: { tcpSocket: { port: 9093 } }
           resources:
             requests: { cpu: 100m, memory: 256Mi }

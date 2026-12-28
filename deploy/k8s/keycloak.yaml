@@ -1,0 +1,145 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: keycloak-realm }
+data:
+  realm.json: |
+    {
+      "realm": "quotas-eau",
+      "enabled": true,
+      "sslRequired": "none",
+      "registrationAllowed": false,
+      "loginWithEmailAllowed": true,
+      "duplicateEmailsAllowed": false,
+      "resetPasswordAllowed": false,
+      "editUsernameAllowed": false,
+      "bruteForceProtected": true,
+      "roles": {
+        "realm": [
+          {
+            "name": "ADMIN",
+            "description": "Administrateur - accès complet"
+          },
+          {
+            "name": "LECTEUR",
+            "description": "Lecteur - lecture seule"
+          }
+        ]
+      },
+      "clients": [
+        {
+          "clientId": "quotas-eau-client",
+          "name": "Application Quotas d'eau (Frontend)",
+          "enabled": true,
+          "publicClient": true,
+          "protocol": "openid-connect",
+          "standardFlowEnabled": true,
+          "directAccessGrantsEnabled": true,
+          "implicitFlowEnabled": false,
+          "serviceAccountsEnabled": false,
+          "redirectUris": [
+            "http://localhost:4200/*",
+            "http://localhost:9093/*"
+          ],
+          "webOrigins": [
+            "http://localhost:4200",
+            "http://localhost:9093"
+          ],
+          "attributes": {
+            "pkce.code.challenge.method": "S256"
+          }
+        },
+        {
+          "clientId": "quotas-eau-backend",
+          "name": "Service Backend (Client Credentials)",
+          "enabled": true,
+          "publicClient": false,
+          "protocol": "openid-connect",
+          "standardFlowEnabled": false,
+          "directAccessGrantsEnabled": false,
+          "implicitFlowEnabled": false,
+          "serviceAccountsEnabled": true,
+          "secret": "${KC_BACKEND_CLIENT_SECRET}",
+          "attributes": {
+            "oauth2.device.authorization.grant.enabled": "false",
+            "oidc.ciba.grant.enabled": "false"
+          }
+        }
+      ],
+      "users": [
+        {
+          "username": "admin@test.fr",
+          "email": "admin@test.fr",
+          "firstName": "Admin",
+          "lastName": "Test",
+          "emailVerified": true,
+          "enabled": true,
+          "requiredActions": [],
+          "credentials": [
+            {
+              "type": "password",
+              "value": "${KC_ADMIN_USER_PASSWORD}",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["ADMIN"]
+        },
+        {
+          "username": "lecteur@test.fr",
+          "email": "lecteur@test.fr",
+          "firstName": "Lecteur",
+          "lastName": "Test",
+          "emailVerified": true,
+          "enabled": true,
+          "requiredActions": [],
+          "credentials": [
+            {
+              "type": "password",
+              "value": "${KC_LECTEUR_USER_PASSWORD}",
+              "temporary": false
+            }
+          ],
+          "realmRoles": ["LECTEUR"]
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: keycloak }
+spec:
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.8.4
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: KC_HOSTNAME, value: "http://localhost:8080" }
+            - { name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true" }
+            - { name: KC_HTTP_ENABLED, value: "true" }
+            - { name: KC_BOOTSTRAP_ADMIN_USERNAME, valueFrom: { secretKeyRef: { name: keycloak-secrets, key: KC_BOOTSTRAP_ADMIN_USERNAME } } }
+            - { name: KC_BOOTSTRAP_ADMIN_PASSWORD, valueFrom: { secretKeyRef: { name: keycloak-secrets, key: KC_BOOTSTRAP_ADMIN_PASSWORD } } }
+            - { name: KC_ADMIN_USER_PASSWORD, valueFrom: { secretKeyRef: { name: keycloak-secrets, key: KC_ADMIN_USER_PASSWORD } } }
+            - { name: KC_LECTEUR_USER_PASSWORD, valueFrom: { secretKeyRef: { name: keycloak-secrets, key: KC_LECTEUR_USER_PASSWORD } } }
+            - { name: KC_BACKEND_CLIENT_SECRET, valueFrom: { secretKeyRef: { name: keycloak-secrets, key: KC_BACKEND_CLIENT_SECRET } } }
+          args: ["start-dev", "--import-realm"]
+          volumeMounts:
+            - { name: realm, mountPath: /opt/keycloak/data/import, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /realms/quotas-eau, port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 200m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+      volumes:
+        - name: realm
+          configMap: { name: keycloak-realm, items: [{ key: realm.json, path: realm.json }] }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak }
+spec: { selector: { app: keycloak }, ports: [{ port: 8080 }] }

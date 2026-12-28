@@ -3,3 +3,4 @@ target/
 *.bat
 *.ps1
 deploy/.env
+deploy/.env.k8s
