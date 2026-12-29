@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'reservoir-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['reservoir-service:9090']
+        labels:
+          application: 'reservoir-service'
+
+  - job_name: 'distribution-service'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['distribution-service:9091']
+        labels:
+          application: 'distribution-service'
