@@ -67,7 +67,7 @@ export class AuthService {
   getUserName(): string {
     const tokenParsed = this.keycloak.tokenParsed as any;
     if (tokenParsed) {
-      return tokenParsed.name || tokenParsed.preferred_username || tokenParsed.email || 'Utilisateur';
+      return tokenParsed.given_name || tokenParsed.preferred_username || tokenParsed.email || 'Utilisateur';
     }
     return 'Utilisateur';
   }

@@ -41,7 +41,7 @@ const TOAST = `@if (msg) { <div class="toast" [class.bad]="!ok" role="alert">{{ 
 @Component({
   imports: [CommonModule, FormsModule],
   template: `
-  <header><div><h1>Tableau de bord</h1><p class="sub">Situation de l’eau dans la région</p></div><div class="outils"><label>Cartes visibles <select [(ngModel)]="max">@for (n of [1, 2]; track n) { <option [ngValue]="n">{{ n }}</option> }</select></label><button class="ghost" (click)="load()">Actualiser</button></div></header>${TOAST}
+  <header><div><h1>Tableau de bord</h1><p class="sub">Situation de l’eau dans la région</p></div><div class="outils"><button class="ghost" (click)="load()">Actualiser</button></div></header>${TOAST}
   @if (loading) { <p class="empty">Chargement…</p> } @else {
     <section class="bassin">
       <div class="goutte" [style.--p]="taux" role="img" [attr.aria-label]="'Réservoirs remplis à ' + taux + ' %'">

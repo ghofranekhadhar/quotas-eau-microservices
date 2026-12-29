@@ -8,6 +8,10 @@
   "resetPasswordAllowed": false,
   "editUsernameAllowed": false,
   "bruteForceProtected": true,
+  "loginTheme": "quotas-eau",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr"],
+  "defaultLocale": "fr",
   "roles": {
     "realm": [
       {
@@ -62,10 +66,10 @@
   ],
   "users": [
     {
-      "username": "admin@test.fr",
-      "email": "admin@test.fr",
+      "username": "admin@gmail.com",
+      "email": "admin@gmail.com",
       "firstName": "Admin",
-      "lastName": "Test",
+      "lastName": "User",
       "emailVerified": true,
       "enabled": true,
       "requiredActions": [],
@@ -79,10 +83,10 @@
       "realmRoles": ["ADMIN"]
     },
     {
-      "username": "lecteur@test.fr",
-      "email": "lecteur@test.fr",
-      "firstName": "Lecteur",
-      "lastName": "Test",
+      "username": "ghofrane@gmail.com",
+      "email": "ghofrane@gmail.com",
+      "firstName": "Ghofrane",
+      "lastName": "User",
       "emailVerified": true,
       "enabled": true,
       "requiredActions": [],

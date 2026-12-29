@@ -30,6 +30,7 @@ services:
       KC_BACKEND_CLIENT_SECRET: ${KC_BACKEND_CLIENT_SECRET}
     volumes:
       - ./keycloak-realm.json:/opt/keycloak/data/import/realm.json:ro
+      - ./keycloak-theme:/opt/keycloak/themes/quotas-eau:ro
     ports: ["8080:8080"]
     command: start-dev --import-realm
   ms-config:

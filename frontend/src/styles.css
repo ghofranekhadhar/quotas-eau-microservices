@@ -14,11 +14,11 @@ body { margin:0; font:14px/1.55 Manrope,system-ui,sans-serif; background:var(--b
 
 /* ---------- Structure et menu ---------- */
 app-root { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100vh; }
-aside { position:sticky; top:14px; height:calc(100vh - 28px); margin:14px 0 14px 14px; padding:22px 12px; overflow-y:auto; color:#fff; border-radius:var(--radius); background:linear-gradient(170deg,#22104f,#4c1d95); }
-.brand { padding:0 12px 22px; font-size:18px; font-weight:800; }
+aside { position:sticky; top:14px; height:calc(100vh - 28px); margin:14px 0 14px 14px; padding:22px 12px; display:flex; flex-direction:column; overflow-y:auto; color:#fff; border-radius:var(--radius); background:linear-gradient(170deg,#22104f,#4c1d95); }
+.brand { padding:0 12px 22px; font-size:18px; font-weight:800; flex-shrink:0; }
 .brand small { display:block; font-size:12px; font-weight:500; color:var(--v300); }
-nav { display:grid; gap:4px; }
-nav a { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px; color:#ddd6fe; font-weight:600; text-decoration:none; transition:background .2s; }
+nav { display:flex; flex-direction:column; gap:4px; flex:1; min-height:0; overflow-y:auto; }
+nav a { display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px; color:#ddd6fe; font-weight:600; text-decoration:none; transition:background .2s; flex-shrink:0; }
 nav a:hover { background:#ffffff14; }
 nav a.on { background:var(--v500); color:#fff; }
 nav svg { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -520,6 +520,7 @@ body:has(.gestion) { background:radial-gradient(600px 420px at 8% 0,#e9d5ff99,tr
   margin-top: auto;
   padding: 1.5rem 1rem;
   border-top: 1px solid rgba(123, 97, 255, 0.1);
+  flex-shrink: 0;
 }
 
 .user-info {
@@ -539,13 +540,6 @@ body:has(.gestion) { background:radial-gradient(600px 420px at 8% 0,#e9d5ff99,tr
   flex-shrink: 0;
 }
 
-.user-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
 .user-name {
   font-weight: 600;
   font-size: 0.875rem;
@@ -553,11 +547,6 @@ body:has(.gestion) { background:radial-gradient(600px 420px at 8% 0,#e9d5ff99,tr
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.user-role {
-  font-size: 0.75rem;
-  color: #666;
 }
 
 .btn-login,
