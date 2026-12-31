@@ -9,7 +9,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: distribution-service
-          image: ghofranekh/quotas-distribution-service:v1
+          image: ghofranekh/quotas-distribution-service:v2
           ports: [{ containerPort: 9091 }]
           envFrom: [{ configMapRef: { name: app-env } }]
           readinessProbe: { tcpSocket: { port: 9091 } }

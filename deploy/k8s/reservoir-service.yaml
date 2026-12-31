@@ -9,7 +9,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: reservoir-service
-          image: ghofranekh/quotas-reservoir-service:v1
+          image: ghofranekh/quotas-reservoir-service:v2
           ports: [{ containerPort: 9090 }]
           envFrom: [{ configMapRef: { name: app-env } }]
           readinessProbe: { tcpSocket: { port: 9090 } }
