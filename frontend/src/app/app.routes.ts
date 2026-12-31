@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Dashboard, ReservoirsPage, RegionsPage, PlansPage, MesuresPage } from './pages';
+import { Dashboard, ReservoirsPage, RegionsPage, PlansPage, MesuresPage } from './pages/index';
 import { Synthese } from './synthese';
 
 export const routes: Routes = [

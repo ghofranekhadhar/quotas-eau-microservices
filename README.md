@@ -160,7 +160,7 @@ Avant de créer ou de modifier un plan, le service Distribution interroge le ser
 - **Circuit Breaker :** fenêtre de 5 appels, seuil 50%, ouvert pendant 10 secondes
 - **Fallback :** retourne `null`, ce qui déclenche une réponse HTTP `503 Service Unavailable`
 
-**Code :** Les annotations `@CircuitBreaker` et `@Retry` sont appliquées sur la méthode `getReservoir()` dans `ReservoirClientService`. Le fallback retourne `null`, et le contrôleur vérifie cette valeur pour renvoyer une erreur `503`.
+**Code :** Les annotations `@CircuitBreaker` et `@Retry` sont appliquées sur la méthode `getReservoir()` dans `ReservoirClientService`. Le fallback retourne `null`, et le service vérifie cette valeur pour renvoyer une erreur `503`.
 
 ## Flux asynchrone (RabbitMQ)
 
