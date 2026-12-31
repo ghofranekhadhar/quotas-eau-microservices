@@ -9,7 +9,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: frontend
-          image: ghofranekh/quotas-frontend:v6
+          image: ghofranekh/quotas-frontend:v8
           ports: [{ containerPort: 80 }]
           envFrom: []
           readinessProbe: { tcpSocket: { port: 80 } }

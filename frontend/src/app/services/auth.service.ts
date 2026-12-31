@@ -10,7 +10,7 @@ export class AuthService {
 
   constructor() {
     this.keycloak = new Keycloak({
-      url: 'http://localhost:8080',
+      url: window.location.hostname === 'localhost' ? 'http://localhost:8080' : window.location.origin,
       realm: 'quotas-eau',
       clientId: 'quotas-eau-client'
     });

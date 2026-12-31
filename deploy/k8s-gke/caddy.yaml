@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: caddy }
+data:
+  Caddyfile: |
+    34.52.141.231.sslip.io {
+      handle /realms/master* {
+        respond 404
+      }
+      @kc path /realms/* /resources/*
+      handle @kc {
+        reverse_proxy keycloak:8080
+      }
+      handle {
+        reverse_proxy frontend:80 {
+          header_up -Origin
+        }
+      }
+    }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: caddy-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: caddy }
+spec:
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: caddy } }
+  template:
+    metadata: { labels: { app: caddy } }
+    spec:
+      containers:
+        - name: caddy
+          image: caddy:2.10
+          ports: [{ containerPort: 80 }, { containerPort: 443 }]
+          volumeMounts:
+            - { name: conf, mountPath: /etc/caddy }
+            - { name: data, mountPath: /data }
+      volumes:
+        - { name: conf, configMap: { name: caddy } }
+        - { name: data, persistentVolumeClaim: { claimName: caddy-data } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: caddy }
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 34.52.141.231
+  selector: { app: caddy }
+  ports:
+    - { name: http, port: 80 }
+    - { name: https, port: 443 }
