@@ -6,7 +6,18 @@ Application web en architecture microservices qui répartit l'eau des réservoir
 
 - **Sujet :** 7 – Quotas d'eau régionaux
 - **Filière :** Génie Logiciel (2GL), ITBS
-- **Contrat de personnalisation :** *à compléter*
+
+## Contrat de personnalisation
+
+| Élément | Choix |
+|---------|-------|
+| **Approche Config/Eureka** | Config Server d'abord : `spring.config.import=configserver:http://...` dans `application.properties`. Les services démarrent avec la configuration centralisée avant d'enregistrer dans Eureka. |
+| **Format de configuration** | Fichiers `.properties` dans le dépôt Git `github.com/ghofranekhadhar/config.git`. Branche `main`, un fichier par service (ex: `distribution-service.properties`). |
+| **Communication synchrone** | OpenFeign avec découverte Eureka : `@FeignClient(name="reservoir-service")`. Résilience via Resilience4j : `@CircuitBreaker` + `@Retry` avec fallback retournant `null`. Timeout : 2 secondes (connectTimeout + readTimeout). |
+| **Communication asynchrone** | RabbitMQ avec MessageConverter Jackson. Exchange `reservoir.exchange` (Topic), routing key `reservoir.niveau.varie`, queue `distribution.niveau.queue`. DLX `reservoir.dlx` → DLQ `distribution.niveau.dlq`. |
+| **Événement échangé** | `NiveauReservoirVarie` : champs `eventId` (UUID), `version` (Integer), `reservoirId` (Long), `ancienNiveau` (Double), `nouveauNiveau` (Double), `capacite` (Double), `dateEvenement` (LocalDateTime). |
+| **Base de données** | MySQL 8.4, une base par service (`reservoirs` et `distribution`). Connector `mysql-connector-j`, JPA avec `ddl-auto=update`. |
+| **Règles métier** | Seuil critique : 20% de la capacité (aucune allocation possible). Seuil de priorité : 50% de la capacité (seules les régions priorité 1 autorisées). |
 
 ## Architecture
 
