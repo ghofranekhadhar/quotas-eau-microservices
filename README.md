@@ -245,7 +245,7 @@ Deux seuils configurables contrôlent les allocations :
 
 - **Seuil critique (20% par défaut) :** Si `niveauActuel ≤ 20% de la capacité`, aucune nouvelle allocation n'est possible. Le service renvoie HTTP `409` avec le message "Reservoir at critical level".
 
-- **Seuil de priorité (50% par défaut) :** Si `niveauActuel < 50% de la capacité`, seules les régions de priorité 1 peuvent recevoir de l'eau. Les autres régions reçoivent HTTP `409` avec le message "Only priority 1 regions can allocate water below priority threshold".
+- **Seuil de priorité (40% par défaut) :** Si `niveauActuel < 40% de la capacité`, seules les régions de priorité 1 peuvent recevoir de l'eau. Les autres régions reçoivent HTTP `409` avec le message "Only priority 1 regions can allocate water below priority threshold".
 
 **Code :** `PlanDistributionService.validateAndGetReservoir()` utilise les propriétés `quota.seuil-critique` et `quota.seuil-priorite` pour ces validations.
 
