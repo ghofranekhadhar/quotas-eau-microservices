@@ -16,7 +16,7 @@ function erreur(e: any): string {
   }
   if (e.status === 503) return 'Service Réservoirs indisponible : allocation refusée, les plans existants sont conservés.';
   if (e.status === 404) return 'Élément introuvable.';
-  if (e.status === 400) return 'Données invalides : vérifiez le formulaire.';
+  if (e.status === 400) return m || 'Données invalides : vérifiez le formulaire.';
   if (e.status === 401) return 'Authentification requise. Veuillez vous connecter.';
   if (e.status === 403) return 'Accès refusé : droits insuffisants pour cette opération.';
   return 'Opération impossible. Vérifiez que les services sont démarrés.';
