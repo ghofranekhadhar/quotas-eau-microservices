@@ -92,8 +92,17 @@ public class PlanDistributionService {
 
 		// Validate reservoir with volume change
 		synchronized (volumeLock) {
-			Double volumeDifference = planDto.getVolumeAttribue() - plan.getVolumeAttribue();
-			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), volumeDifference, region);
+			Double volumeToValidate;
+			
+			// Si le reservoirId change, vérifie le volume complet sur le nouveau réservoir
+			if (!plan.getReservoirId().equals(planDto.getReservoirId())) {
+				volumeToValidate = planDto.getVolumeAttribue();
+			} else {
+				// Même réservoir : vérifie seulement la différence de volume
+				volumeToValidate = planDto.getVolumeAttribue() - plan.getVolumeAttribue();
+			}
+			
+			ReservoirInfo reservoir = validateAndGetReservoir(planDto.getReservoirId(), volumeToValidate, region);
 
 			plan.setRegion(region);
 			plan.setReservoirId(planDto.getReservoirId());
