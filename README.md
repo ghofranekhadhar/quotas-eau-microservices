@@ -78,6 +78,19 @@ docker compose -f deploy/docker-compose.yml up -d --build
 $env:GIT_TOKEN = Read-Host "Token Git"
 kubectl create secret generic git-token --from-literal=GIT_TOKEN=$env:GIT_TOKEN
 
+# Créer le secret pour Keycloak (5 clés requises)
+$env:KC_BOOTSTRAP_ADMIN_USERNAME = Read-Host "Nom utilisateur admin Keycloak"
+$env:KC_BOOTSTRAP_ADMIN_PASSWORD = Read-Host "Mot de passe admin bootstrap Keycloak"
+$env:KC_ADMIN_USER_PASSWORD = Read-Host "Mot de passe utilisateur admin@gmail.com"
+$env:KC_LECTEUR_USER_PASSWORD = Read-Host "Mot de passe utilisateur ghofrane@gmail.com"
+$env:KC_BACKEND_CLIENT_SECRET = Read-Host "Secret client backend Keycloak"
+kubectl create secret generic keycloak-secrets `
+  --from-literal=KC_BOOTSTRAP_ADMIN_USERNAME=$env:KC_BOOTSTRAP_ADMIN_USERNAME `
+  --from-literal=KC_BOOTSTRAP_ADMIN_PASSWORD=$env:KC_BOOTSTRAP_ADMIN_PASSWORD `
+  --from-literal=KC_ADMIN_USER_PASSWORD=$env:KC_ADMIN_USER_PASSWORD `
+  --from-literal=KC_LECTEUR_USER_PASSWORD=$env:KC_LECTEUR_USER_PASSWORD `
+  --from-literal=KC_BACKEND_CLIENT_SECRET=$env:KC_BACKEND_CLIENT_SECRET
+
 # Déployer tous les services
 kubectl apply -f deploy/k8s
 
@@ -111,11 +124,15 @@ Le nom de domaine `34.52.141.231.sslip.io` est un service gratuit qui résout au
 $env:GIT_TOKEN = Read-Host "Token Git"
 kubectl create secret generic git-token --from-literal=GIT_TOKEN=$env:GIT_TOKEN
 
-# 2. Créer le secret pour Keycloak
-$env:KC_ADMIN_USER_PASSWORD = Read-Host "Mot de passe admin Keycloak"
-$env:KC_LECTEUR_USER_PASSWORD = Read-Host "Mot de passe lecteur Keycloak"
+# 2. Créer le secret pour Keycloak (5 clés requises)
+$env:KC_BOOTSTRAP_ADMIN_USERNAME = Read-Host "Nom utilisateur admin Keycloak"
+$env:KC_BOOTSTRAP_ADMIN_PASSWORD = Read-Host "Mot de passe admin bootstrap Keycloak"
+$env:KC_ADMIN_USER_PASSWORD = Read-Host "Mot de passe utilisateur admin@gmail.com"
+$env:KC_LECTEUR_USER_PASSWORD = Read-Host "Mot de passe utilisateur ghofrane@gmail.com"
 $env:KC_BACKEND_CLIENT_SECRET = Read-Host "Secret client backend Keycloak"
 kubectl create secret generic keycloak-secrets `
+  --from-literal=KC_BOOTSTRAP_ADMIN_USERNAME=$env:KC_BOOTSTRAP_ADMIN_USERNAME `
+  --from-literal=KC_BOOTSTRAP_ADMIN_PASSWORD=$env:KC_BOOTSTRAP_ADMIN_PASSWORD `
   --from-literal=KC_ADMIN_USER_PASSWORD=$env:KC_ADMIN_USER_PASSWORD `
   --from-literal=KC_LECTEUR_USER_PASSWORD=$env:KC_LECTEUR_USER_PASSWORD `
   --from-literal=KC_BACKEND_CLIENT_SECRET=$env:KC_BACKEND_CLIENT_SECRET
@@ -321,6 +338,3 @@ Prometheus collecte les métriques des services `reservoir-service` et `distribu
 
 ---
 
-## Points de la consigne non trouvés dans le code
-
-Le contrat de personnalisation reste à compléter.
